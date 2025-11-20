@@ -644,7 +644,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 
-// Import MapComponent secara dinamis agar tidak dirender di server
+import ABI from "../abi/AreaCommitV3.json";  // <-- PENTING
+
 const MapComponent = dynamic(() => import("./MapComponent"), {
   ssr: false,
   loading: () => <div className="text-gray-500">🗺️ Loading map...</div>,
@@ -658,14 +659,7 @@ export default function Page() {
 
   const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS!;
   const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL!;
-  const ABI = [
-    "function commitArea(bytes32,string) external",
-    "function revealArea(uint256,string) external",
-    "function getArea(address,uint256) view returns (bytes32,string,bool)",
-    "function getAreaCount(address) view returns (uint256)",
-  ];
 
-  // 🔗 Connect ke MetaMask
   async function connectWallet() {
     if (!(window as any).ethereum) {
       alert("Install MetaMask first!");
@@ -677,20 +671,12 @@ export default function Page() {
     const s = await p.getSigner();
     const addr = await s.getAddress();
 
-    const c = new ethers.Contract(CONTRACT_ADDRESS, ABI, s);
+    const c = new ethers.Contract(CONTRACT_ADDRESS, ABI.abi ?? ABI, s);
 
     setProvider(p);
     setSigner(s);
     setAddress(addr);
     setContract(c);
-  }
-
-  // ⚙️ Commit ke blockchain (kirim hash secret)
-  async function commitToBlockchain(contract: ethers.Contract, secret: string, name: string) {
-    const hash = ethers.keccak256(ethers.toUtf8Bytes(secret));
-    const tx = await contract.commitArea(hash, name);
-    await tx.wait();
-    return hash;
   }
 
   useEffect(() => {
@@ -703,6 +689,7 @@ export default function Page() {
         <span>🗺️</span>
         <span>Area Commit & Reveal</span>
       </h1>
+
       {address && (
         <p className="text-sm text-gray-400">
           Connected wallet: <span className="font-mono">{address}</span>
@@ -714,7 +701,6 @@ export default function Page() {
         contract={contract}
         signer={signer}
         userAddress={address}
-        commitToBlockchain={commitToBlockchain}
       />
     </main>
   );

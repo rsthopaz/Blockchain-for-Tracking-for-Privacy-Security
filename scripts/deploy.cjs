@@ -3,22 +3,21 @@ const fs = require("fs");
 require("dotenv").config();
 
 async function main() {
-  console.log("🚀 Deploying AreaCommit contract...");
+  console.log("🚀 Deploying AreaCommitV3 contract...");
 
-  const AreaFactory = await ethers.getContractFactory("AreaCommit");
+  const AreaFactory = await ethers.getContractFactory("AreaCommitV3");
   const area = await AreaFactory.deploy();
 
   await area.waitForDeployment();
 
-  // ✅ FIX: get address properly
   const address = await area.getAddress();
   console.log("✅ Contract deployed to:", address);
 
-  // Update .env file in the root folder
+  // Update .env di beberapa lokasi
   const envPaths = [
-    ".env",                      // File .env (default)
-    "../zktp/frontend2/.env.local",  // File .env.local di frontend
-    "../nft-backend/.env"     // File .env di nft-backend
+    ".env",
+    "../zktp/frontend2/.env.local",
+    "../nft-backend/.env",
   ];
 
   envPaths.forEach(envPath => {
